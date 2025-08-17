@@ -33,7 +33,9 @@ export default {
   namespaced: true,
   state: () => ({
     // 初始化 address 为对象，避免 undefined
-    address: JSON.parse(uni.getStorageSync('address') || '{}') 
+    address: JSON.parse(uni.getStorageSync('address') || '{}'),
+	token: '',
+	userinfo: JSON.parse(uni.getStorageSync('userinfo') || '{}')
   }),
   mutations: {
     // 更新地址（同时持久化到本地）
@@ -44,7 +46,18 @@ export default {
     // 单独抽离持久化方法
     saveAddressToStorage(state) {
       uni.setStorageSync('address', JSON.stringify(state.address))
-    }
+    },
+	// 更新用户的基本信息
+	updateUserInfo(state, userinfo) {
+	    state.userinfo = userinfo
+	    // 通过 this.commit() 方法，调用 m_user 模块下的 saveUserInfoToStorage 方法，将 userinfo 对象持久化存储到本地
+	    this.commit('m_user/saveUserInfoToStorage')
+	  },
+	
+	  // 将 userinfo 持久化存储到本地
+	saveUserInfoToStorage(state) {
+	    uni.setStorageSync('userinfo', JSON.stringify(state.userinfo))
+	  },
   },
   getters: {
     // 拼接地址字符串（严格校验 state.address）
