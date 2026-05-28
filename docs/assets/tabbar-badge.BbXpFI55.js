@@ -1,0 +1,1 @@
+import{z as t,C as e,D as a}from"./index-QGwy13aZ.js";const s={computed:{...t("m_cart",["total"])},watch:{total(){this.setBadge()}},onShow(){this.setBadge()},methods:{setBadge(){const t=e().pop();["pages/home/home","pages/cate/cate","pages/cart/cart","pages/my/my"].includes(t.route)&&a({index:2,text:this.total+""})}}};export{s as b};
