@@ -25,7 +25,7 @@
       </view>
 
       <view class="function-list">
-        <view class="function-item" @click="showToast('我的订单')">我的订单</view>
+        <view class="function-item" @click="showToast('我的好物')">我的好物</view>
         <view class="function-item" @click="showToast('收藏夹')">收藏夹</view>
         <view class="function-item" @click="showToast('设置')">设置</view>
       </view>

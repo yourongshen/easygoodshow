@@ -1,57 +1,43 @@
 <template>
-	<view class="my-search-container" :style="{'background-color':bgcolor}" @click="searchBoxHandler">
-		<view class="my-search-box" :style="{'border-radius':'radius'}">
-			<uni-icons type="search" size="17"></uni-icons>
-			<text class="placeholder">搜索</text>
-		</view>
-	</view>
+  <view class="search-container" @click="handleClick">
+    <view class="search-box">
+      <uni-icons type="search" size="16" color="#7F7F7F"></uni-icons>
+      <text class="search-placeholder">搜索好物</text>
+    </view>
+  </view>
 </template>
 
 <script>
-	export default {
-		props:{
-			bgcolor:{
-				type: String,
-				default:'#f0e68c'
-			},
-			radius:{
-				type:Number,
-				default:18
-			}
-		},
-		name:"my-search",
-		data() {
-			return {
-				
-			}
-		},
-		methods:{
-			searchBoxHandler(){
-				this.$emit('click')
-			}
-		}
-	}
+export default {
+  name: 'my-search',
+  methods: {
+    handleClick() {
+      this.$emit('click')
+    }
+  }
+}
 </script>
 
 <style lang="scss">
-.my-search-container{
-	height: 50px;
-	// background-color: #f0e68c;
-	display:flex;
-	align-items: center;
-	padding: 0 10px;
-	.my-search-box{
-		height: 36px;
-		background-color: #ffffff;
-		// border-radius: 18px;
-		width: 100%;
-		display: flex;
-		justify-content: center;
-		align-items: center;
-		.placeholder{
-			font-size: 15px;
-			margin-left: 5px;
-		}
-	}
+.search-container {
+  height: 50px;
+  display: flex;
+  align-items: center;
+}
+
+.search-box {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 40px;
+  background-color: #FFFFFF;
+  border-radius: 20px;
+  width: 100%;
+  gap: 8px;
+}
+
+.search-placeholder {
+  font-size: 14px;
+  color: #BFBFBF;
 }
 </style>

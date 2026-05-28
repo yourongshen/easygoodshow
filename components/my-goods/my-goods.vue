@@ -1,122 +1,157 @@
 <template>
-  <view class="goods-item">
-    <!-- 商品左侧图片区域 -->
-    <view class="goods-item-left">
-	  <radio :checked="goods.goods_state" color="#FFBF00" v-if="showRadio" @click="radioClickHandler"></radio>
-      <image :src="goods.goods_small_logo || defaultPic" class="goods-pic"></image>
+  <view class="goods-card">
+    <!-- 左侧图片和勾选区域 -->
+    <view class="goods-left">
+      <view class="goods-radio" v-if="showRadio" @click="handleRadioClick">
+        <view :class="['radio-circle', { 'radio-checked': goods.goods_state }]">
+          <uni-icons v-if="goods.goods_state" type="checkmarkempty" size="14" color="#FFFFFF"></uni-icons>
+        </view>
+      </view>
+      <image class="goods-image" :src="goods.goods_small_logo || defaultPic" mode="aspectFill"></image>
     </view>
-    <!-- 商品右侧信息区域 -->
-    <view class="goods-item-right">
-      <!-- 商品标题 -->
-      <view class="goods-name">{{goods.goods_name}}</view>
-      <view class="goods-info-box">
-          <!-- 商品价格 -->
-          <view class="goods-price">￥{{goods.goods_price | tofixed}}</view>
-          <!-- 商品数量 -->
-          <uni-number-box :min="1" :value="goods.goods_count" @change="numChangeHandler" v-if="showNum"></uni-number-box>
+
+    <!-- 右侧信息区域 -->
+    <view class="goods-right">
+      <view class="goods-name">{{ goods.goods_name }}</view>
+      <view class="goods-bottom">
+        <view class="goods-price">
+          <text class="price-symbol">¥</text>
+          <text class="price-value">{{ goods.goods_price }}</text>
+        </view>
+        <uni-number-box
+          v-if="showNum"
+          :min="1"
+          :value="goods.goods_count"
+          @change="handleNumberChange">
+        </uni-number-box>
       </view>
     </view>
   </view>
 </template>
 
 <script>
-  export default {
-    // 定义 props 属性，用来接收外界传递到当前组件的数据
-    props: {
-      // 商品的信息对象
-      goods: {
-        type: Object,
-        defaul: {},
-      },
-	  showRadio: {
-	        type: Boolean,
-	        // 如果外界没有指定 show-radio 属性的值，则默认不展示 radio 组件
-	        default: false,
-	      },
-	  showNum: {
-	        type: Boolean,
-	        default: false,
-	      },
+export default {
+  name: 'my-goods',
+  props: {
+    goods: {
+      type: Object,
+      default: () => ({})
     },
-    data() {
-      return {
-        // 默认的空图片
-        defaultPic: 'https://img3.doubanio.com/f/movie/8dd0c794499fe925ae2ae89ee30cd225750457b4/pics/movie/celebrity-default-medium.png',
-      };
+    showRadio: {
+      type: Boolean,
+      default: false
     },
-	filters: {
-	  // 把数字处理为带两位小数点的数字
-	  tofixed(num) {
-	    return Number(num).toFixed(2)
-	  }
-	},
-	methods: {
-	  // radio 组件的点击事件处理函数
-	  radioClickHandler() {
-	    // 通过 this.$emit() 触发外界通过 @ 绑定的 radio-change 事件，
-	    // 同时把商品的 Id 和 勾选状态 作为参数传递给 radio-change 事件处理函数
-	    this.$emit('radio-change', {
-	      // 商品的 Id
-	      goods_id: this.goods.goods_id,
-	      // 商品最新的勾选状态
-	      goods_state: !this.goods.goods_state
-	    })
-	  },
-	  // NumberBox 组件的 change 事件处理函数
-	  numChangeHandler(val) {
-	      // 通过 this.$emit() 触发外界通过 @ 绑定的 num-change 事件
-	      this.$emit('num-change', {
-	        // 商品的 Id
-	        goods_id: this.goods.goods_id,
-	        // 商品的最新数量
-	        goods_count: +val
-	      })
-	    }
-	}
+    showNum: {
+      type: Boolean,
+      default: false
+    }
+  },
+  data() {
+    return {
+      defaultPic: 'https://img3.doubanio.com/f/movie/8dd0c794499fe925ae2ae89ee30cd225750457b4/pics/movie/celebrity-default-medium.png'
+    }
+  },
+  methods: {
+    handleRadioClick() {
+      this.$emit('radio-change', {
+        goods_id: this.goods.goods_id,
+        goods_state: !this.goods.goods_state
+      })
+    },
+    handleNumberChange(val) {
+      this.$emit('num-change', {
+        goods_id: this.goods.goods_id,
+        goods_count: +val
+      })
+    }
   }
+}
 </script>
 
 <style lang="scss">
-  .goods-item {
-    display: flex;
-    padding: 10px 5px;
-    border-bottom: 1px solid #f0f0f0;
-	// 让 goods-item 项占满整个屏幕的宽度
-	width: 750rpx;
-	  // 设置盒模型为 border-box
-	box-sizing: border-box;
+.goods-card {
+  display: flex;
+  padding: 12px 16px;
+  background-color: #FFFFFF;
+  border-bottom: 1px solid #F0F0F0;
+}
 
-    .goods-item-left {
-      margin-right: 5px;
-	  display: flex;
-	  justify-content: space-between;
-	  align-items: center;
+.goods-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
 
-      .goods-pic {
-        width: 100px;
-        height: 100px;
-        display: block;
-      }
-    }
+.goods-radio {
+  padding: 4px;
+}
 
-    .goods-item-right {
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-	  flex: 1;
-      .goods-name {
-        font-size: 13px;
-      }
-	  .goods-info-box {
-	      display: flex;
-	      align-items: center;
-	      justify-content: space-between;
-	    }
+.radio-circle {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid #E5E5E5;
+  background-color: #FFFFFF;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
 
-      .goods-price {
-        font-size: 16px;
-        color: #c00000;
-      }
-    }
-  }
+.radio-checked {
+  border-color: #FF6B35;
+  background-color: #FF6B35;
+}
+
+.goods-image {
+  width: 100px;
+  height: 100px;
+  border-radius: 4px;
+  flex-shrink: 0;
+  background-color: #F5F5F5;
+}
+
+.goods-right {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding-left: 12px;
+  min-height: 100px;
+}
+
+.goods-name {
+  font-size: 14px;
+  color: #1F1F1F;
+  line-height: 22px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.goods-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 8px;
+}
+
+.goods-price {
+  display: flex;
+  align-items: baseline;
+}
+
+.price-symbol {
+  font-size: 12px;
+  color: #FF6B35;
+  font-weight: bold;
+}
+
+.price-value {
+  font-size: 16px;
+  color: #FF6B35;
+  font-weight: bold;
+}
 </style>

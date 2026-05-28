@@ -1,7 +1,7 @@
 {
-  "name": "uni_proj3",
+  "name": "易选好物展台",
   "version": "1.0.0",
-  "description": "",
+  "description": "用于商品展示与浏览的演示程序，不涉及交易功能",
   "main": "main.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1"
@@ -10,10 +10,11 @@
     "type": "git",
     "url": "git@gitee.com:you-rongshen/uni_proj3.git"
   },
-  "keywords": [],
+  "keywords": ["商品展示", "演示", "好物展示"],
   "author": "",
   "license": "ISC",
   "dependencies": {
     "@escook/request-miniprogram": "^0.2.1"
   }
 }
+    

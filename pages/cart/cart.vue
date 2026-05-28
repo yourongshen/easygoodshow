@@ -1,103 +1,136 @@
 <template>
-	<view class="cart-container" v-if="cart.length !== 0">
-	
-		<my-address></my-address>
-		<!-- 购物车商品列表的标题区域 -->
-		<view class="cart-title">
-		  <!-- 左侧的图标 -->
-		  <uni-icons type="shop" size="18"></uni-icons>
-		  <!-- 描述文本 -->
-		  <text class="cart-title-text">购物车</text>
-		</view>
-		
-		<uni-swipe-action>
-		  <block v-for="(goods, i) in cart" :key="i">
-		    <!-- uni-swipe-action-item 可以为其子节点提供滑动操作的效果。需要通过 options 属性来指定操作按钮的配置信息 -->
-		    <uni-swipe-action-item :right-options="options" @click="swipeActionClickHandler(goods)">
-		      <my-goods :goods="goods" :show-radio="true" :show-num="true" @radio-change="radioChangeHandler" @num-change="numberChangeHandler"></my-goods>
-		    </uni-swipe-action-item>
-		  </block>
-		</uni-swipe-action>
-		
-		<my-settle></my-settle>
-	</view>
-	
-	<!-- 空白购物车区域 -->
-	<view class="empty-cart" v-else>
-	    <image src="/static/cart_empty@2x.png" class="empty-img"></image>
-	    <text class="tip-text">空空如也~</text>
-	</view>
+  <view class="cart-page">
+    <!-- 有商品 -->
+    <view class="cart-content" v-if="cart.length !== 0">
+      <view class="cart-header">
+        <uni-icons type="shop" size="18" color="#1F1F1F"></uni-icons>
+        <text class="cart-header-text">我的收藏</text>
+        <text class="cart-header-count">共 {{ checkedCount }} 件</text>
+      </view>
+
+      <view class="cart-list">
+        <uni-swipe-action>
+          <uni-swipe-action-item
+            v-for="(goods, i) in cart"
+            :key="goods.goods_id"
+            :right-options="swipeOptions"
+            @click="handleSwipeClick(goods)">
+            <my-goods
+              :goods="goods"
+              :show-radio="true"
+              :show-num="true"
+              @radio-change="handleRadioChange"
+              @num-change="handleNumChange">
+            </my-goods>
+          </uni-swipe-action-item>
+        </uni-swipe-action>
+      </view>
+
+      <my-settle></my-settle>
+    </view>
+
+    <!-- 空购物车 -->
+    <view class="cart-empty" v-else>
+      <image class="empty-image" src="/static/cart_empty@2x.png" mode="aspectFit"></image>
+      <text class="empty-text">收藏车空空如也</text>
+      <view class="empty-btn" @click="goHome">去逛逛</view>
+    </view>
+  </view>
 </template>
 
 <script>
-	import badgeMix from '@/mixins/tabbar-badge.js'
-	import { mapState, mapMutations } from 'vuex'
-	export default {
-		mixins: [badgeMix],
-		computed: {
-		    // 将 m_cart 模块中的 cart 数组映射到当前页面中使用
-		    ...mapState('m_cart', ['cart']),
-		  },
-		data() {
-			return {
-				options: [{
-				      text: '删除', // 显示的文本内容
-				      style: {
-				        backgroundColor: '#ffbf00' // 按钮的背景颜色
-				      }
-				    }]
-			};
-		},
-		methods: {
-		  ...mapMutations('m_cart', ['updateGoodsState', 'updateGoodsCount', 'removeGoodsById']),
-		  // 商品的勾选状态发生了变化
-		  radioChangeHandler(e) {
-		    this.updateGoodsState(e) // 输出得到的数据 -> {goods_id: 395, goods_state: false}
-		  },
-		  // 商品的数量发生了变化
-		  numberChangeHandler(e) {
-		    this.updateGoodsCount(e)
-		  },
-		  // 点击了滑动操作按钮
-		  swipeActionClickHandler(goods) {
-		      this.removeGoodsById(goods.goods_id)
-		    },
+import badgeMix from '@/mixins/tabbar-badge.js'
+import { mapState, mapMutations, mapGetters } from 'vuex'
 
-		},
-		
-	}
+export default {
+  mixins: [badgeMix],
+  computed: {
+    ...mapState('m_cart', ['cart']),
+    ...mapGetters('m_cart', ['checkedCount'])
+  },
+  data() {
+    return {
+      swipeOptions: [{
+        text: '删除',
+        style: { backgroundColor: '#FF6B35' }
+      }]
+    }
+  },
+  methods: {
+    ...mapMutations('m_cart', ['updateGoodsState', 'updateGoodsCount', 'removeGoodsById']),
+    handleRadioChange(e) { this.updateGoodsState(e) },
+    handleNumChange(e) { this.updateGoodsCount(e) },
+    handleSwipeClick(goods) { this.removeGoodsById(goods.goods_id) },
+    goHome() { uni.switchTab({ url: '/pages/home/home' }) }
+  }
+}
 </script>
 
 <style lang="scss">
-.cart-container{
-	padding-bottom: 50px;
+.cart-page {
+  min-height: 100vh;
+  background-color: #F5F5F5;
 }
-.cart-title {
-  height: 40px;
+
+.cart-content {
+  padding-bottom: 60px;
+}
+
+.cart-header {
   display: flex;
+  justify-content: space-between;
   align-items: center;
-  font-size: 14px;
-  padding-left: 5px;
-  border-bottom: 1px solid #efefef;
-  .cart-title-text {
-    margin-left: 10px;
-  }
+  padding: 12px 16px;
+  background-color: #FFFFFF;
+  border-bottom: 1px solid #F0F0F0;
 }
-.empty-cart {
+
+.cart-header-text {
+  font-size: 16px;
+  font-weight: bold;
+  color: #1F1F1F;
+  flex: 1;
+  margin-left: 8px;
+}
+
+.cart-header-count {
+  font-size: 12px;
+  color: #7F7F7F;
+}
+
+.cart-list {
+  background-color: #FFFFFF;
+}
+
+.cart-empty {
   display: flex;
   flex-direction: column;
+  justify-content: center;
   align-items: center;
-  padding-top: 150px;
+  padding-top: 120px;
+}
 
-  .empty-img {
-    width: 90px;
-    height: 90px;
-  }
+.empty-image {
+  width: 120px;
+  height: 120px;
+  margin-bottom: 16px;
+}
 
-  .tip-text {
-    font-size: 12px;
-    color: gray;
-    margin-top: 15px;
-  }
+.empty-text {
+  font-size: 14px;
+  color: #7F7F7F;
+  margin-bottom: 24px;
+}
+
+.empty-btn {
+  height: 44px;
+  line-height: 44px;
+  width: 120px;
+  text-align: center;
+  background-color: #FF6B35;
+  color: #FFFFFF;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: bold;
 }
 </style>

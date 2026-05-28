@@ -71,17 +71,17 @@
 		      text: '店铺'
 		    }, {
 		      icon: 'cart',
-		      text: '购物车',
+		      text: '收藏车',
 		      info: 0
 		    }],
 		    // 右侧按钮组的配置对象
 		    buttonGroup: [{
-		        text: '加入购物车',
+		        text: '加入收藏车',
 		        backgroundColor: '#ff0000',
 		        color: '#fff'
 		      },
 		      {
-		        text: '立即购买',
+		        text: '立即收藏',
 		        backgroundColor: '#ffa200',
 		        color: '#fff'
 		      }
